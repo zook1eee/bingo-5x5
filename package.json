@@ -1,0 +1,12 @@
+{
+  "name": "bingo-5x5",
+  "version": "1.0.0",
+  "description": "5x5 B-I-N-G-O game for 2, 3, or 4 solo players (Vs AI Bots & Online Rooms)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test tests/gameEngine.test.js"
+  },
+  "license": "MIT"
+}
+

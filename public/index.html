@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>B-I-N-G-O 5×5 — Duo, Trio & 4-Player</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="top-bar">
+      <div class="brand">
+        <span class="brand-badge">5×5</span>
+        <h1>B·I·N·G·O</h1>
+      </div>
+      <div class="top-controls">
+        <button id="soundToggleBtn" class="icon-btn" title="Toggle Sound & Voice">🔊 Voice &amp; SFX</button>
+        <button id="leaveBtn" class="icon-btn hidden" title="Back to Menu">↩ Menu</button>
+      </div>
+    </header>
+
+    <!-- HOME / SETUP SCREEN -->
+    <main id="homeScreen" class="screen active">
+      <section class="hero-card">
+        <h2>Classic 5×5 Solo BINGO</h2>
+        <p class="subtitle">
+          Play <strong>Duo (2)</strong>, <strong>Trio (3)</strong>, or <strong>4-Player</strong> free-for-all.
+          Take turns calling numbers 1–25, complete 5 lines to strike <strong>B-I-N-G-O</strong> vertically,
+          and hit <strong>BINGO!</strong> first to win!
+        </p>
+
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="playerNameInput">Your Name</label>
+            <input id="playerNameInput" type="text" maxlength="20" placeholder="Enter your name" value="You" />
+          </div>
+
+          <div class="form-group">
+            <label>Players (All Solo)</label>
+            <div class="segmented" id="playerCountGroup">
+              <button type="button" class="seg-btn active" data-count="2">Duo (2)</button>
+              <button type="button" class="seg-btn" data-count="3">Trio (3)</button>
+              <button type="button" class="seg-btn" data-count="4">Quad (4)</button>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Strike Mode</label>
+            <div class="segmented" id="strikeModeGroup">
+              <button type="button" class="seg-btn active" data-auto="true">Auto-Strike</button>
+              <button type="button" class="seg-btn" data-auto="false">Manual Click</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="mode-actions">
+          <button id="playBotsBtn" class="primary-btn">
+            🤖 Play Solo vs AI Bots
+          </button>
+          <div class="divider-or"><span>OR PLAY WITH FRIENDS</span></div>
+          <div class="online-row">
+            <button id="createRoomBtn" class="secondary-btn">🌐 Create Online Room</button>
+            <div class="join-box">
+              <input id="roomCodeInput" type="text" maxlength="4" placeholder="CODE" />
+              <button id="joinRoomBtn" class="secondary-btn">Join Room</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="preview-card">
+        <div class="preview-header">
+          <h3>Write Your 5×5 Board</h3>
+          <div class="board-tools">
+            <button id="clearPreviewBtn" class="small-btn" title="Clear board to write numbers 1-25 yourself">🧹 Clear</button>
+            <button id="fillRestBtn" class="small-btn" title="Auto-fill remaining empty cells">✨ Fill Rest</button>
+            <button id="shufflePreviewBtn" class="small-btn" title="Randomize all 25 numbers">🔀 Shuffle</button>
+          </div>
+        </div>
+        <div class="segmented compact-seg" id="boardEditModeGroup">
+          <button type="button" class="seg-btn active" data-editmode="type">✏️ Type Numbers (1–25)</button>
+          <button type="button" class="seg-btn" data-editmode="tap">👆 Tap to Place 1→25</button>
+        </div>
+        <p class="hint" id="boardHintText">Type 1–25 in any cell in your preferred order, or switch to Tap 1→25.</p>
+        <div id="previewBoard" class="bingo-grid preview-grid"></div>
+        <div id="boardStatusMsg" class="board-status ok">✅ Board Ready (25/25)</div>
+      </section>
+    </main>
+
+    <!-- ONLINE LOBBY SCREEN -->
+    <main id="lobbyScreen" class="screen">
+      <section class="lobby-card">
+        <div class="lobby-header">
+          <div>
+            <span class="label-sm">ROOM CODE</span>
+            <div class="room-code-display" id="lobbyRoomCode">----</div>
+          </div>
+          <div class="board-tools">
+            <button id="copyRoomCodeBtn" class="small-btn">📋 Copy Code</button>
+            <button id="copyJoinLinkBtn" class="small-btn">🔗 Copy PC Link</button>
+          </div>
+        </div>
+
+        <div id="lanShareBox" class="lan-share-box hidden">
+          <span class="label-sm">OPEN ON OTHER PCs (SAME WI-FI / LAN)</span>
+          <div id="lanShareUrl" class="lan-share-url"></div>
+        </div>
+
+        <p class="subtitle">Share the link or code with friends on other PCs, or start now to fill empty seats with AI bots.</p>
+
+        <div class="lobby-players" id="lobbyPlayersList"></div>
+
+        <div class="lobby-actions">
+          <button id="lobbyShuffleBtn" class="secondary-btn">🔀 Shuffle My Board</button>
+          <button id="startRoomGameBtn" class="primary-btn hidden">🚀 Start Game</button>
+        </div>
+        <p id="waitingHostMsg" class="hint hidden">Waiting for host to start the game...</p>
+      </section>
+    </main>
+
+    <!-- GAMEPLAY SCREEN -->
+    <main id="gameScreen" class="screen">
+      <!-- Players / Opponents Strip -->
+      <section class="players-strip" id="playersStrip"></section>
+
+      <!-- Turn & Last Called Banner -->
+      <section class="status-banner">
+        <div class="turn-pill" id="turnBanner">Your Turn — Click a number to say &amp; strike!</div>
+        <div class="last-called-box">
+          <span class="label-sm">LAST SAID</span>
+          <span class="last-called-num" id="lastCalledNum">—</span>
+        </div>
+      </section>
+
+      <!-- Main Board + Vertical BINGO Tracker -->
+      <section class="play-stage">
+        <div class="vertical-bingo" id="verticalBingo" aria-label="BINGO progress">
+          <div class="bingo-letter" data-idx="0"><span>B</span></div>
+          <div class="bingo-letter" data-idx="1"><span>I</span></div>
+          <div class="bingo-letter" data-idx="2"><span>N</span></div>
+          <div class="bingo-letter" data-idx="3"><span>G</span></div>
+          <div class="bingo-letter" data-idx="4"><span>O</span></div>
+        </div>
+
+        <div class="board-wrapper">
+          <div id="gameBoard" class="bingo-grid"></div>
+        </div>
+
+        <div class="side-panel">
+          <button id="bingoClaimBtn" class="bingo-claim-btn" disabled>
+            <span class="bingo-btn-title">BINGO!</span>
+            <span class="bingo-btn-sub" id="bingoProgressText">0 / 5 Lines</span>
+          </button>
+
+          <div class="called-history-card">
+            <div class="history-header">
+              <span>Called Numbers</span>
+              <span id="calledCountBadge">0 / 25</span>
+            </div>
+            <div id="calledHistoryList" class="called-chips"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- WINNER MODAL -->
+    <div id="winnerModal" class="modal-backdrop hidden">
+      <div class="modal-card">
+        <div class="trophy">🏆</div>
+        <h2 id="winnerTitle">BINGO!</h2>
+        <p id="winnerSubtitle" class="subtitle"></p>
+        <div id="finalBoardsReveal" class="final-boards-grid"></div>
+        <div class="modal-actions">
+          <button id="rematchBtn" class="primary-btn">🔄 Play Again</button>
+          <button id="backHomeModalBtn" class="secondary-btn">🏠 Main Menu</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="toast" class="toast hidden"></div>
+  </div>
+
+  <script src="/src/gameEngine.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
+
